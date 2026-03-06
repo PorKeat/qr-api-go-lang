@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QR Code API — Postman Guide</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #0c0c0f;
+        --surface: #13131a;
+        --border: #1e1e2e;
+        --accent: #00e5a0;
+        --accent-dim: rgba(0, 229, 160, 0.08);
+        --accent-glow: rgba(0, 229, 160, 0.2);
+        --text: #e8e8f0;
+        --muted: #5a5a72;
+        --get: #38bdf8;
+        --get-bg: rgba(56, 189, 248, 0.08);
+        --post: #a78bfa;
+        --post-bg: rgba(167, 139, 250, 0.08);
+        --mono: "IBM Plex Mono", monospace;
+        --sans: "Syne", sans-serif;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        min-height: 100vh;
+        padding: 0;
+        overflow-x: hidden;
+      }
+
+      /* subtle grid bg */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(var(--border) 1px, transparent 1px),
+          linear-gradient(90deg, var(--border) 1px, transparent 1px);
+        background-size: 40px 40px;
+        opacity: 0.4;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 64px 24px 100px;
+      }
+
+      /* HEADER */
+      header {
+        margin-bottom: 64px;
+        animation: fadeUp 0.5s ease both;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: 4px;
+        padding: 3px 10px;
+        margin-bottom: 20px;
+        letter-spacing: 0.08em;
+      }
+
+      .badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: pulse 2s infinite;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 5vw, 3rem);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        margin-bottom: 12px;
+      }
+
+      h1 span {
+        color: var(--accent);
+      }
+
+      .subtitle {
+        color: var(--muted);
+        font-size: 15px;
+        font-weight: 400;
+        font-family: var(--mono);
+      }
+
+      /* SECTION */
+      section {
+        margin-bottom: 40px;
+        animation: fadeUp 0.5s ease both;
+      }
+
+      section:nth-child(2) {
+        animation-delay: 0.05s;
+      }
+      section:nth-child(3) {
+        animation-delay: 0.1s;
+      }
+      section:nth-child(4) {
+        animation-delay: 0.15s;
+      }
+      section:nth-child(5) {
+        animation-delay: 0.2s;
+      }
+
+      .section-label {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-bottom: 16px;
+      }
+
+      /* RUN BOX */
+      .run-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+      }
+
+      .run-box code {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--accent);
+        display: block;
+        line-height: 1.8;
+      }
+
+      .run-box code .dim {
+        color: var(--muted);
+      }
+
+      /* ENDPOINT CARD */
+      .endpoint {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 16px;
+        transition: border-color 0.2s;
+      }
+
+      .endpoint:hover {
+        border-color: #2e2e42;
+      }
+
+      .ep-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .method {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        padding: 3px 10px;
+        border-radius: 4px;
+        letter-spacing: 0.06em;
+        flex-shrink: 0;
+      }
+
+      .method.get {
+        color: var(--get);
+        background: var(--get-bg);
+      }
+      .method.post {
+        color: var(--post);
+        background: var(--post-bg);
+      }
+
+      .ep-url {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--text);
+        word-break: break-all;
+      }
+
+      .ep-body {
+        padding: 20px;
+      }
+
+      .ep-desc {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 16px;
+        line-height: 1.6;
+        font-family: var(--mono);
+      }
+
+      /* step tags */
+      .step-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 10px;
+        font-size: 13px;
+        font-family: var(--mono);
+      }
+
+      .step-key {
+        color: var(--muted);
+        flex-shrink: 0;
+        width: 60px;
+        padding-top: 1px;
+      }
+
+      .step-val {
+        color: var(--text);
+        line-height: 1.5;
+      }
+
+      /* code block */
+      .code-block {
+        background: #0a0a0e;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+        margin-top: 14px;
+        overflow-x: auto;
+      }
+
+      .code-block pre {
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.7;
+        color: #c8c8e0;
+        white-space: pre;
+      }
+
+      .code-block pre .key {
+        color: #a78bfa;
+      }
+      .code-block pre .str {
+        color: #86efac;
+      }
+      .code-block pre .num {
+        color: #fb923c;
+      }
+      .code-block pre .bool {
+        color: #38bdf8;
+      }
+      .code-block pre .label {
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .code-divider {
+        border: none;
+        border-top: 1px dashed var(--border);
+        margin: 14px 0;
+      }
+
+      /* tip */
+      .tip {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        background: var(--accent-dim);
+        border: 1px solid rgba(0, 229, 160, 0.15);
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-top: 14px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--accent);
+        line-height: 1.6;
+      }
+
+      .tip-icon {
+        flex-shrink: 0;
+        opacity: 0.8;
+      }
+
+      /* PARAMS TABLE */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+
+      th {
+        text-align: left;
+        color: var(--muted);
+        font-weight: 500;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border);
+        letter-spacing: 0.05em;
+      }
+
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+        vertical-align: top;
+        line-height: 1.5;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      td:first-child {
+        color: var(--accent);
+      }
+
+      .req {
+        color: var(--accent);
+      }
+      .opt {
+        color: var(--muted);
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="badge">API DOCS</div>
+        <h1>QR Code <span>API</span></h1>
+        <p class="subtitle">Postman testing guide · Go + Gin</p>
+      </header>
+
+      <!-- RUN -->
+      <section>
+        <p class="section-label">01 · Start the server</p>
+        <div class="run-box">
+          <code><span class="dim">$</span> go mod tidy</code>
+          <code><span class="dim">$</span> go run ./cmd/server/main.go</code>
+          <code style="margin-top: 8px; color: var(--muted)"
+            ><span class="dim">→</span> listening on http://localhost:8080</code
+          >
+        </div>
+      </section>
+
+      <!-- ENDPOINTS -->
+      <section>
+        <p class="section-label">02 · Endpoints</p>
+
+        <!-- Health -->
+        <div class="endpoint">
+          <div class="ep-header">
+            <span class="method get">GET</span>
+            <span class="ep-url">http://localhost:8080/health</span>
+          </div>
+          <div class="ep-body">
+            <p class="ep-desc">Confirm the server is running.</p>
+            <div class="code-block">
+              <pre><span class="label">// Response 200</span>
+{ <span class="key">"status"</span>: <span class="str">"ok"</span>, <span class="key">"version"</span>: <span class="str">"1.0.0"</span> }</pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generate -->
+        <div class="endpoint">
+          <div class="ep-header">
+            <span class="method post">POST</span>
+            <span class="ep-url">http://localhost:8080/v1/qr/generate</span>
+          </div>
+          <div class="ep-body">
+            <p class="ep-desc">
+              Generate a QR code — saves a PNG and returns a hosted image URL.
+            </p>
+
+            <div class="step-row">
+              <span class="step-key">Body</span
+              ><span class="step-val">raw → JSON</span>
+            </div>
+
+            <div class="code-block">
+              <pre><span class="label">// Request body</span>
+{
+  <span class="key">"url"</span>:   <span class="str">"https://example.com"</span>,
+  <span class="key">"size"</span>:  <span class="num">256</span>,
+  <span class="key">"level"</span>: <span class="str">"M"</span>
+}
+
+<hr class="code-divider"/>
+<span class="label">// Response 201</span>
+{
+  <span class="key">"success"</span>: <span class="bool">true</span>,
+  <span class="key">"data"</span>: {
+    <span class="key">"image_url"</span>: <span class="str">"http://localhost:8080/qrcodes/qr_a1b2c3d4.png"</span>,
+    <span class="key">"filename"</span>:  <span class="str">"qr_a1b2c3d4.png"</span>
+  }
+}</pre>
+            </div>
+
+            <div class="tip">
+              <span class="tip-icon">💡</span>
+              Copy the <strong>image_url</strong> from the response and open it
+              in your browser to view the QR code.
+            </div>
+          </div>
+        </div>
+
+        <!-- Image Direct -->
+        <div class="endpoint">
+          <div class="ep-header">
+            <span class="method get">GET</span>
+            <span class="ep-url"
+              >http://localhost:8080/v1/qr/image?url=https://example.com&amp;size=256</span
+            >
+          </div>
+          <div class="ep-body">
+            <p class="ep-desc">
+              Returns a raw PNG stream — no saving, just the image.
+            </p>
+
+            <div class="tip">
+              <span class="tip-icon">💡</span>
+              In Postman, click
+              <strong>Save Response → Save to a file</strong> to download the
+              PNG.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PARAMS -->
+      <section>
+        <p class="section-label">03 · Parameters</p>
+        <div class="endpoint">
+          <div class="ep-body" style="padding: 0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Required</th>
+                  <th>Default</th>
+                  <th>Options</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>url</td>
+                  <td><span class="req">yes</span></td>
+                  <td>—</td>
+                  <td style="color: var(--muted)">any valid URL</td>
+                </tr>
+                <tr>
+                  <td>size</td>
+                  <td><span class="opt">no</span></td>
+                  <td style="color: var(--muted)">256</td>
+                  <td style="color: var(--muted)">any pixel value</td>
+                </tr>
+                <tr>
+                  <td>level</td>
+                  <td><span class="opt">no</span></td>
+                  <td style="color: var(--muted)">M</td>
+                  <td style="color: var(--muted)">L · M · Q · H</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
